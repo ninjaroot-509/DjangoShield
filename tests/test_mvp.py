@@ -48,3 +48,19 @@ class MVPTests(unittest.TestCase):
     @override_settings(SECURE_CONTENT_TYPE_NOSNIFF=True)
     def test_enabled_setting_has_no_warning(self):
         self.assertNotIn("djangoshield.W001", [item.id for item in run_checks()])
+
+    @override_settings(MIDDLEWARE=[])
+    def test_missing_security_middleware_is_reported(self):
+        self.assertIn("djangoshield.W002", [item.id for item in run_checks()])
+
+    @override_settings(MIDDLEWARE=["djangoshield.middleware.SecurityHeadersMiddleware"])
+    def test_shield_middleware_satisfies_check(self):
+        self.assertNotIn("djangoshield.W002", [item.id for item in run_checks()])
+
+    @override_settings(MIDDLEWARE=["django.middleware.security.SecurityMiddleware"])
+    def test_django_security_middleware_satisfies_check(self):
+        self.assertNotIn("djangoshield.W002", [item.id for item in run_checks()])
+
+    @override_settings(MIDDLEWARE=["django.middleware.common.CommonMiddleware"])
+    def test_unrelated_middleware_does_not_satisfy_check(self):
+        self.assertIn("djangoshield.W002", [item.id for item in run_checks()])
