@@ -35,3 +35,7 @@ Pour reproduire les tests avec les dépendances verrouillées :
 uv sync --frozen
 PYTHONDONTWRITEBYTECODE=1 uv run --frozen python -m unittest discover -v
 ```
+
+Le contrôle `djangoshield.W002` signale l'absence du middleware de sécurité
+DjangoShield et de `django.middleware.security.SecurityMiddleware`. Il ne
+vérifie pas les headers ajoutés par un proxy ou un middleware personnalisé.
