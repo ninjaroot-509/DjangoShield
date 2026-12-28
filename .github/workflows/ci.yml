@@ -45,3 +45,11 @@ jobs:
         run: |
           uv build
           python -B tests/check_sdist.py dist/*.tar.gz
+      - name: Test installed wheel outside checkout
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m venv "$RUNNER_TEMP/wheel-env"
+          uv pip install --python "$RUNNER_TEMP/wheel-env/bin/python" dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/wheel-env/bin/python" "$GITHUB_WORKSPACE/tests/check_installed_wheel.py"
