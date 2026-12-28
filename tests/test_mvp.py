@@ -17,7 +17,9 @@ django.setup()
 
 from django.core.checks import run_checks
 from django.http import HttpResponse
-from django.test import Client, override_settings
+from asgiref.sync import async_to_sync, iscoroutinefunction
+from django.test import AsyncClient, Client, override_settings
+from djangoshield.middleware import SecurityHeadersMiddleware
 from django.urls import path
 
 
@@ -31,7 +33,20 @@ def custom_header(request):
     return response
 
 
-urlpatterns = [path("", index), path("custom/", custom_header)]
+async def async_index(request):
+    return HttpResponse("async ok")
+
+
+async def async_custom_header(request):
+    response = HttpResponse("async ok")
+    response["X-Content-Type-Options"] = "custom"
+    return response
+
+
+urlpatterns = [
+    path("", index), path("custom/", custom_header),
+    path("async/", async_index), path("async-custom/", async_custom_header),
+]
 
 
 class MVPTests(unittest.TestCase):
@@ -64,3 +79,17 @@ class MVPTests(unittest.TestCase):
     @override_settings(MIDDLEWARE=["django.middleware.common.CommonMiddleware"])
     def test_unrelated_middleware_does_not_satisfy_check(self):
         self.assertIn("djangoshield.W002", [item.id for item in run_checks()])
+
+    def test_async_handler_is_marked_async(self):
+        async def get_response(request):
+            return HttpResponse("ok")
+
+        self.assertTrue(iscoroutinefunction(SecurityHeadersMiddleware(get_response)))
+
+    def test_async_response_has_nosniff_header(self):
+        response = async_to_sync(AsyncClient().get)("/async/")
+        self.assertEqual(response["X-Content-Type-Options"], "nosniff")
+
+    def test_async_existing_header_is_preserved(self):
+        response = async_to_sync(AsyncClient().get)("/async-custom/")
+        self.assertEqual(response["X-Content-Type-Options"], "custom")

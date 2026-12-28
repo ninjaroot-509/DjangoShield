@@ -22,7 +22,8 @@ La CI teste Python 3.12 et 3.13 avec Django 5.2. Installez le paquet avec
 `pip install .`, puis ajoutez `djangoshield` à `INSTALLED_APPS` et
 `djangoshield.middleware.SecurityHeadersMiddleware` à `MIDDLEWARE`.
 Le middleware ajoute `X-Content-Type-Options: nosniff` si la réponse ne
-contient pas déjà ce header. Il ne remplace pas les autres protections Django.
+contient pas déjà ce header. Il prend en charge les requêtes synchrones et
+asynchrones. Il ne remplace pas les autres protections Django.
 
 Le contrôle Django `djangoshield.W001` signale la désactivation de
 `SECURE_CONTENT_TYPE_NOSNIFF`. Exécutez `python -m django check --settings=example.settings`
