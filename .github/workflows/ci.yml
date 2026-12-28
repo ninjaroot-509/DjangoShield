@@ -40,6 +40,11 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           uv run --frozen python -m unittest discover -s tests -v
+      - name: Test minimum Django version
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          uv run --frozen --with 'Django==5.2' python -m unittest discover -v
       - name: Build distribution
         run: |
           uv build
