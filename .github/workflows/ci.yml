@@ -34,4 +34,6 @@ jobs:
           uv run --frozen python -m unittest test_setup.py
           uv run --frozen python -m unittest discover -v
       - name: Build distribution
-        run: uv build
+        run: |
+          uv build
+          python -B tests/check_sdist.py dist/*.tar.gz
