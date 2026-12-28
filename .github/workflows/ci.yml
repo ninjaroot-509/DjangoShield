@@ -45,6 +45,15 @@ jobs:
         run: |
           uv build
           python -B tests/check_sdist.py dist/*.tar.gz
+      - name: Test source archive
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          mkdir "$RUNNER_TEMP/sdist"
+          tar -xzf dist/*.tar.gz -C "$RUNNER_TEMP/sdist" --strip-components=1
+          cd "$RUNNER_TEMP/sdist"
+          uv sync --frozen
+          uv run --frozen python -m unittest discover -s tests -v
       - name: Test installed wheel outside checkout
         env:
           PYTHONDONTWRITEBYTECODE: "1"
