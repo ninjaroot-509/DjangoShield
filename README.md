@@ -18,7 +18,8 @@ Ce contrôle vérifie uniquement les prérequis et la documentation. Lors du pre
 
 ## Installation et utilisation
 
-La CI teste Python 3.12 et 3.13 avec Django 5.2. Installez le paquet avec
+La CI teste Python 3.12 et 3.13 avec la version verrouillée de Django 5.2
+et la version minimale Django 5.2.0. Installez le paquet avec
 `pip install .`, puis ajoutez `djangoshield` à `INSTALLED_APPS` et
 `djangoshield.middleware.SecurityHeadersMiddleware` à `MIDDLEWARE`.
 Le middleware ajoute `X-Content-Type-Options: nosniff` si la réponse ne
