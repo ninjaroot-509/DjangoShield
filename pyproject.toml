@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "django-shield"
+version = "0.1.0"
+description = "Defensive security helpers for Django"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = ["Django>=5.2,<5.3"]
+
+[tool.setuptools.packages.find]
+include = ["djangoshield*"]

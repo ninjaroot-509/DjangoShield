@@ -1,6 +1,6 @@
 # DjangoShield
 
-Projet en préparation sous licence MIT. Le MVP reste à implémenter.
+Package de sécurité défensive Django sous licence MIT, en développement.
 
 ## Plan de travail
 
@@ -15,3 +15,23 @@ Critère de validation du MVP — Vérifier un header sur une réponse Django et
 uv run --isolated --no-project --python 3.12 python -m unittest test_setup.py
 
 Ce contrôle vérifie uniquement les prérequis et la documentation. Lors du premier développement, verrouiller les dépendances et ajouter le test fonctionnel décrit ci-dessus.
+
+## Installation et utilisation
+
+Le MVP prend en charge Python 3.12 et Django 5.2. Installez le paquet avec
+`pip install .`, puis ajoutez `djangoshield` à `INSTALLED_APPS` et
+`djangoshield.middleware.SecurityHeadersMiddleware` à `MIDDLEWARE`.
+Le middleware ajoute `X-Content-Type-Options: nosniff` si la réponse ne
+contient pas déjà ce header. Il ne remplace pas les autres protections Django.
+
+Le contrôle Django `djangoshield.W001` signale la désactivation de
+`SECURE_CONTENT_TYPE_NOSNIFF`. Exécutez `python -m django check --settings=example.settings`
+pour essayer la configuration synthétique fournie. DjangoShield ne garantit
+pas à lui seul la sécurité d'une application.
+
+Pour reproduire les tests avec les dépendances verrouillées :
+
+```sh
+uv sync --frozen
+PYTHONDONTWRITEBYTECODE=1 uv run --frozen python -m unittest discover -v
+```
