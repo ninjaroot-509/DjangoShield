@@ -41,3 +41,21 @@ PYTHONDONTWRITEBYTECODE=1 uv run --frozen python -m unittest discover -v
 Le contrôle `djangoshield.W002` signale l'absence du middleware de sécurité
 DjangoShield et de `django.middleware.security.SecurityMiddleware`. Il ne
 vérifie pas les headers ajoutés par un proxy ou un middleware personnalisé.
+
+### Limitation de requêtes optionnelle
+
+Ajoutez `djangoshield.ratelimit.RateLimitMiddleware` à `MIDDLEWARE` et
+configurez par exemple :
+
+```python
+DJANGOSHIELD_RATE_LIMIT = {"requests": 100, "window_seconds": 60, "cache": "default"}
+```
+
+Sans ce réglage, le middleware laisse passer les requêtes. Le compteur utilise
+une fenêtre fixe par adresse `REMOTE_ADDR` et renvoie HTTP 429 avec `Retry-After`
+au-delà du seuil. Configurez un cache partagé dont `add` et `incr` sont
+atomiques entre tous les processus ; le cache local en mémoire ne coordonne pas
+plusieurs processus. Configurez les proxies de confiance pour que `REMOTE_ADDR`
+représente le client : les en-têtes transférés ne sont pas utilisés. Les fenêtres
+fixes permettent des pointes aux frontières et ne garantissent pas à elles seules
+la protection contre les abus.
