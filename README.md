@@ -41,3 +41,34 @@ PYTHONDONTWRITEBYTECODE=1 uv run --frozen python -m unittest discover -v
 Le contrôle `djangoshield.W002` signale l'absence du middleware de sécurité
 DjangoShield et de `django.middleware.security.SecurityMiddleware`. Il ne
 vérifie pas les headers ajoutés par un proxy ou un middleware personnalisé.
+
+### Limitation de requêtes optionnelle
+
+Ajoutez `djangoshield.ratelimit.RateLimitMiddleware` à `MIDDLEWARE` et
+configurez par exemple :
+
+```python
+DJANGOSHIELD_RATE_LIMIT = {"requests": 100, "window_seconds": 60, "cache": "default"}
+```
+
+Sans ce réglage, le middleware laisse passer les requêtes. Le compteur utilise
+une fenêtre fixe par adresse `REMOTE_ADDR` et renvoie HTTP 429 avec `Retry-After`
+au-delà du seuil. Configurez un cache partagé dont `add` et `incr` sont
+atomiques entre tous les processus ; le cache local en mémoire ne coordonne pas
+plusieurs processus. Configurez les proxies de confiance pour que `REMOTE_ADDR`
+représente le client : les en-têtes transférés ne sont pas utilisés. Les fenêtres
+fixes permettent des pointes aux frontières et ne garantissent pas à elles seules
+la protection contre les abus.
+
+Le backend doit assurer des opérations `add` et `incr` atomiques et partager
+les mêmes clés entre les processus et serveurs ; le cache de base de données
+Django ne garantit pas ces incréments atomiques. Une perte ou éviction de clé
+peut réinitialiser le compteur sans être détectée, donc un cache sujet à
+l'éviction ne fournit pas de plafond strict. Si la clé disparaît entre `add`
+et `incr`, la requête reçoit HTTP 503. Les erreurs de cache ne sont pas
+ignorées. La synchronisation des horloges des serveurs est nécessaire pour
+utiliser les mêmes fenêtres. Un test optionnel (`tests/check_redis_multiprocess.py`)
+vérifie plusieurs processus contre un Redis dédié accessible par socket Unix ;
+il nécessite le client Python `redis` et la variable
+`DJANGOSHIELD_TEST_REDIS_SOCKET`. Il ne valide pas tous les backends ni les
+comportements en cas de panne ou d'éviction.
