@@ -59,3 +59,12 @@ plusieurs processus. Configurez les proxies de confiance pour que `REMOTE_ADDR`
 représente le client : les en-têtes transférés ne sont pas utilisés. Les fenêtres
 fixes permettent des pointes aux frontières et ne garantissent pas à elles seules
 la protection contre les abus.
+
+Le backend doit assurer des opérations `add` et `incr` atomiques et partager
+les mêmes clés entre les processus et serveurs ; le cache de base de données
+Django ne garantit pas ces incréments atomiques. Une perte ou éviction de clé
+peut réinitialiser le compteur sans être détectée, donc un cache sujet à
+l'éviction ne fournit pas de plafond strict. Si la clé disparaît entre `add`
+et `incr`, la requête reçoit HTTP 503. Les erreurs de cache ne sont pas
+ignorées. La synchronisation des horloges des serveurs est nécessaire pour
+utiliser les mêmes fenêtres. Aucun test distribué n'est fourni.

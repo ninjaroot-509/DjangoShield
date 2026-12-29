@@ -40,11 +40,9 @@ class RateLimitMiddleware:
             try:
                 count = self.cache.incr(key)
             except ValueError:
-                # Eviction between add and incr must not silently bypass limiting.
-                if self.cache.add(key, 1, timeout=self.period + 1):
-                    count = 1
-                else:
-                    count = self.cache.incr(key)
+                # The prior count is unknown after eviction. Refuse this request
+                # rather than silently granting a fresh allowance.
+                return HttpResponse("Rate limit state unavailable", status=503)
         if count > self.limit:
             response = HttpResponse("Too Many Requests", status=429)
             response["Retry-After"] = str(max(1, math.ceil((window + 1) * self.period - now)))
